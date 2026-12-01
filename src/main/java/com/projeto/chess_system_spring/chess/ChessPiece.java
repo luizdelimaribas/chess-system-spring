@@ -1,0 +1,39 @@
+package com.projeto.chess_system_spring.chess;
+
+import com.projeto.chess_system_spring.boardgame.Board;
+import com.projeto.chess_system_spring.boardgame.Piece;
+import com.projeto.chess_system_spring.boardgame.Position;
+import com.projeto.chess_system_spring.chess.enums.Color;
+
+public abstract class ChessPiece extends Piece {
+
+    private Color color;
+
+    public ChessPiece(Board board, Color color) {
+        super(board);
+        this.color = color;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    protected boolean isthereOpponetPiece(Position position) {
+        ChessPiece piece = (ChessPiece) getBoard().piece(position);
+        return piece != null && piece.getColor() != color;
+    }
+
+    protected void markLineMoves(boolean[][] matriz, int rowStep, int columnStep) {
+        Position positionChecked = new Position(position.getRow() + rowStep, position.getColumn() + columnStep);
+
+        while (getBoard().positionExists(positionChecked) && !getBoard().thereIsAPiece(positionChecked)) {
+            matriz[positionChecked.getRow()][positionChecked.getColumn()] = true;
+            positionChecked.setValues(positionChecked.getRow() + rowStep, positionChecked.getColumn() + columnStep);
+        }
+        if (getBoard().positionExists(positionChecked) && isthereOpponetPiece(positionChecked)) {
+            matriz[positionChecked.getRow()][positionChecked.getColumn()] = true;
+        }
+
+    }
+
+}

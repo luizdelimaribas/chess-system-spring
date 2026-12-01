@@ -1,0 +1,149 @@
+package com.projeto.chess_system_spring.config;
+
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+
+import com.projeto.chess_system_spring.boardgame.Position;
+import com.projeto.chess_system_spring.chess.ChessMatch;
+import com.projeto.chess_system_spring.chess.ChessPiece;
+import com.projeto.chess_system_spring.chess.ChessPosition;
+import com.projeto.chess_system_spring.chess.enums.Color;
+import com.projeto.chess_system_spring.chess.exception.ChessException;
+
+@Configuration
+@Profile("test")
+public class TestConfig implements CommandLineRunner {
+
+    // Códigos de cores ANSI suportados pelo terminal do VS Code
+    public static final String ANSI_RESET = "\u001B[0m";
+    public static final String ANSI_WHITE = "\u001B[37m";
+    public static final String ANSI_YELLOW = "\u001B[33m";
+
+    public static final String ANSI_BLUE_BACKGROUND = "\u001B[44m";
+
+    @Override
+    public void run(String... args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== TESTANDO CAMADA BOARDGAME ===");
+
+        Position pos = new Position(3, 5);
+        System.out.println("Posicao inicial: " + pos);
+
+        pos.setValues(0, 0);
+        System.out.println("Posicao atualizada: " + pos);
+
+        System.out.println("=================================");
+
+        ChessMatch chessMatch = new ChessMatch();
+
+        int x = 0;
+        while (x < 5) {
+            x++;
+            try {
+                clearScreen();
+
+                System.out.println("=== TESTANDO CHESS MATCH ===");
+
+                printBoard(chessMatch.getPieces());
+
+                System.out.println();
+                System.out.println("Source: ");
+                ChessPosition source = readChessPosition(sc);
+
+                clearScreen();
+                boolean[][] possibleMoves = chessMatch.possibleMoves(source);
+                printPossibleMoves(chessMatch.getPieces(), possibleMoves);
+
+                System.out.println();
+                System.out.println("Target: ");
+                ChessPosition target = readChessPosition(sc);
+
+                ChessPiece capturedPiece = chessMatch.performChessMove(source, target);
+                if (capturedPiece != null) {
+                    System.out.println("Captured piece: ");
+                    printcapturedPiece(capturedPiece, capturedPiece.getColor());
+                    System.out.println();
+                    sc.nextLine();
+                }
+
+            } catch (ChessException | InputMismatchException e) {
+                System.out.println("Error: " + e.getMessage());
+                sc.nextLine();
+            }
+        }
+        sc.close();
+    }
+
+    private ChessPosition readChessPosition(Scanner sc) {
+        try {
+            String s = sc.nextLine();
+            char column = s.charAt(0);
+            int row = Integer.parseInt(s.substring(1));
+            return new ChessPosition(column, row);
+        } catch (RuntimeException e) {
+            throw new InputMismatchException("Error reading ChessPosition. Valid values are from a1 to h8.");
+        }
+    }
+
+    private void printBoard(ChessPiece[][] pieces) {
+        for (int row = 0; row < pieces.length; row++) {
+            System.out.print((8 - row) + " ");
+            for (int column = 0; column < pieces.length; column++) {
+                printPiece(pieces[row][column], false);
+            }
+            System.out.println();
+        }
+        System.out.println("  a b c d e f g h");
+        System.out.println("============================");
+    }
+
+    private void printPossibleMoves(ChessPiece[][] pieces, boolean[][] possibleMoves) {
+        for (int row = 0; row < pieces.length; row++) {
+            System.out.print((8 - row) + " ");
+            for (int column = 0; column < pieces.length; column++) {
+                printPiece(pieces[row][column], possibleMoves[row][column]);
+            }
+            System.out.println();
+        }
+        System.out.println("  a b c d e f g h");
+        System.out.println("============================");
+    }
+
+    private void printPiece(ChessPiece piece, boolean background) {
+        if (background) {
+            System.out.print(ANSI_BLUE_BACKGROUND);
+        }
+        if (piece == null) {
+            System.out.print("-" + ANSI_RESET);
+        } else {
+            if (piece.getColor() == Color.WHITE) {
+                System.out.print(ANSI_WHITE + piece + ANSI_RESET);
+            } else {
+                System.out.print(ANSI_YELLOW + piece + ANSI_RESET);
+            }
+        }
+        System.out.print(" ");
+    }
+
+    private void printcapturedPiece(ChessPiece piece, Color color) {
+        String pieceName = piece.getClass().getSimpleName().toUpperCase();
+        String ansiColor;
+        if (color == Color.BLACK) {
+            ansiColor = ANSI_YELLOW;
+        } else {
+            ansiColor = ANSI_WHITE;
+        }
+        System.out.print(ansiColor + pieceName + " " + color.toString().toUpperCase() + ANSI_RESET);
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
+}
