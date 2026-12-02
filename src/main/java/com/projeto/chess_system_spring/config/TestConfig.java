@@ -41,15 +41,14 @@ public class TestConfig implements CommandLineRunner {
 
         ChessMatch chessMatch = new ChessMatch();
 
-        int x = 0;
-        while (x < 5) {
-            x++;
+        while (true) {
+
             try {
                 clearScreen();
 
                 System.out.println("=== TESTANDO CHESS MATCH ===");
 
-                printBoard(chessMatch.getPieces());
+                printMatch(chessMatch);
 
                 System.out.println();
                 System.out.println("Source: ");
@@ -76,7 +75,7 @@ public class TestConfig implements CommandLineRunner {
                 sc.nextLine();
             }
         }
-        sc.close();
+
     }
 
     private ChessPosition readChessPosition(Scanner sc) {
@@ -88,6 +87,13 @@ public class TestConfig implements CommandLineRunner {
         } catch (RuntimeException e) {
             throw new InputMismatchException("Error reading ChessPosition. Valid values are from a1 to h8.");
         }
+    }
+
+    private void printMatch(ChessMatch chessMatch) {
+        printBoard(chessMatch.getPieces());
+        System.out.println();
+        System.out.println("Turn: " + chessMatch.getTurn());
+        System.out.println("Waiting player: " + chessMatch.getCurrentPlayer());
     }
 
     private void printBoard(ChessPiece[][] pieces) {
@@ -142,7 +148,7 @@ public class TestConfig implements CommandLineRunner {
     }
 
     private void clearScreen() {
-        System.out.print("\033[H\033[2J");
+        System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
     }
 
