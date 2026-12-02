@@ -36,4 +36,11 @@ public abstract class ChessPiece extends Piece {
 
     }
 
+    protected void markStepMoves(boolean[][] matriz, int rowOffSet, int coluOffSet) {
+        Position posi = new Position(position.getRow() + rowOffSet, position.getColumn() + coluOffSet);
+        if (getBoard().positionExists(posi) && (!getBoard().thereIsAPiece(posi) || isthereOpponetPiece(posi))) {
+            matriz[posi.getRow()][posi.getColumn()] = true;
+        }
+    }
+
 }

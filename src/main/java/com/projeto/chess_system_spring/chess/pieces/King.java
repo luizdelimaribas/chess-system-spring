@@ -18,6 +18,16 @@ public class King extends ChessPiece {
     @Override
     public boolean[][] possibleMoves() {
         boolean[][] matriz = new boolean[getBoard().getRows()][getBoard().getColumns()];
+
+        markStepMoves(matriz, -1, -1); // nw
+        markStepMoves(matriz, -1, 0); // above
+        markStepMoves(matriz, -1, 1); // ne
+        markStepMoves(matriz, 0, -1); // left
+        markStepMoves(matriz, 0, 1); // right
+        markStepMoves(matriz, 1, -1); // sw
+        markStepMoves(matriz, 1, 0); // below
+        markStepMoves(matriz, 1, 1); // se
+
         return matriz;
     }
 }
