@@ -1,7 +1,10 @@
 package com.projeto.chess_system_spring.config;
 
+import java.util.ArrayList;
 import java.util.InputMismatchException;
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
@@ -40,6 +43,7 @@ public class TestConfig implements CommandLineRunner {
         System.out.println("=================================");
 
         ChessMatch chessMatch = new ChessMatch();
+        List<ChessPiece> captured = new ArrayList<>();
 
         while (true) {
 
@@ -48,7 +52,7 @@ public class TestConfig implements CommandLineRunner {
 
                 System.out.println("=== TESTANDO CHESS MATCH ===");
 
-                printMatch(chessMatch);
+                printMatch(chessMatch, captured);
 
                 System.out.println();
                 System.out.println("Source: ");
@@ -64,6 +68,7 @@ public class TestConfig implements CommandLineRunner {
 
                 ChessPiece capturedPiece = chessMatch.performChessMove(source, target);
                 if (capturedPiece != null) {
+                    captured.add(capturedPiece);
                     System.out.println("Captured piece: ");
                     printcapturedPiece(capturedPiece, capturedPiece.getColor());
                     System.out.println();
@@ -89,8 +94,10 @@ public class TestConfig implements CommandLineRunner {
         }
     }
 
-    private void printMatch(ChessMatch chessMatch) {
+    private void printMatch(ChessMatch chessMatch, List<ChessPiece> captured) {
         printBoard(chessMatch.getPieces());
+        System.out.println();
+        printcapturedPiece(captured);
         System.out.println();
         System.out.println("Turn: " + chessMatch.getTurn());
         System.out.println("Waiting player: " + chessMatch.getCurrentPlayer());
@@ -150,6 +157,22 @@ public class TestConfig implements CommandLineRunner {
     private void clearScreen() {
         System.out.print("\033[H\033[2J\033[3J");
         System.out.flush();
+    }
+
+    private void printcapturedPiece(List<ChessPiece> captured) {
+        List<ChessPiece> white = captured.stream().filter(x -> x.getColor() == Color.WHITE)
+                .collect(Collectors.toList());
+        List<ChessPiece> black = captured.stream().filter(x -> x.getColor() == Color.BLACK)
+                .collect(Collectors.toList());
+        System.out.println("Captured pieces:");
+        System.out.print("White: ");
+        System.out.print(ANSI_WHITE);
+        System.out.println(white);
+        System.out.println(ANSI_RESET);
+        System.out.print("White: ");
+        System.out.print(ANSI_YELLOW);
+        System.out.println(black);
+        System.out.println(ANSI_RESET);
     }
 
 }
