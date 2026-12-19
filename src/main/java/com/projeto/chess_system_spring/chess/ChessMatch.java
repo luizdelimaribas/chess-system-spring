@@ -18,6 +18,7 @@ public class ChessMatch {
     private Color currentPlayer;
     private Board board;
     private boolean check;
+    private boolean checkMate;
 
     private List<Piece> PiecesOnTheBord = new ArrayList<>();
     private List<Piece> capturedPieces = new ArrayList<>();
@@ -39,6 +40,10 @@ public class ChessMatch {
 
     public boolean getCheck() {
         return check;
+    }
+
+    public boolean getCheckMate() {
+        return checkMate;
     }
 
     public ChessPiece[][] getPieces() {
@@ -65,7 +70,12 @@ public class ChessMatch {
 
         check = (testCheck(opponent(currentPlayer))) ? true : false;
 
-        nextTurn();
+        if (testeCheckMate(opponent(currentPlayer))) {
+            checkMate = true;
+        } else {
+            nextTurn();
+        }
+
         return (ChessPiece) capturedPiece;
     }
 
@@ -153,6 +163,32 @@ public class ChessMatch {
         return false;
     }
 
+    private boolean testeCheckMate(Color color) {
+        if (!testCheck(color)) {
+            return false;
+        }
+        List<Piece> list = PiecesOnTheBord.stream()
+                .filter(x -> ((ChessPiece) x).getColor() == color).collect(Collectors.toList());
+        for (Piece p : list) {
+            boolean[][] matriz = p.possibleMoves();
+            for (int row = 0; row < board.getRows(); row++) {
+                for (int column = 0; column < board.getColumns(); column++) {
+                    if (matriz[row][column]) {
+                        Position source = ((ChessPiece) p).getChessPosition().toPosition();
+                        Position target = new Position(row, column);
+                        Piece pieceOnTheList = makeMove(source, target);
+                        boolean check = testCheck(color);
+                        undoMove(source, target, pieceOnTheList);
+                        if (!check) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     private void placeNewPiece(char column, int row, ChessPiece piece) {
         board.placePiece(piece, new ChessPosition(column, row).toPosition());
         PiecesOnTheBord.add(piece);
@@ -160,8 +196,9 @@ public class ChessMatch {
 
     private void initialSetup() {
         placeNewPiece('b', 1, new Rook(board, Color.BLACK));
-        placeNewPiece('e', 8, new King(board, Color.WHITE));
         placeNewPiece('e', 1, new King(board, Color.BLACK));
+        placeNewPiece('e', 8, new King(board, Color.WHITE));
+        placeNewPiece('f', 8, new Rook(board, Color.WHITE));
         placeNewPiece('b', 8, new Rook(board, Color.WHITE));
     }
 }

@@ -45,7 +45,7 @@ public class TestConfig implements CommandLineRunner {
         ChessMatch chessMatch = new ChessMatch();
         List<ChessPiece> captured = new ArrayList<>();
 
-        while (true) {
+        while (!chessMatch.getCheckMate()) {
 
             try {
                 clearScreen();
@@ -81,6 +81,9 @@ public class TestConfig implements CommandLineRunner {
             }
         }
 
+        clearScreen();
+        printMatch(chessMatch, captured);
+
     }
 
     private ChessPosition readChessPosition(Scanner sc) {
@@ -100,11 +103,18 @@ public class TestConfig implements CommandLineRunner {
         printcapturedPiece(captured);
         System.out.println();
         System.out.println("Turn: " + chessMatch.getTurn());
-        System.out.println("Waiting player: " + chessMatch.getCurrentPlayer());
 
-        if (chessMatch.getCheck()) {
-            System.out.println("CHECK!");
+        if (!chessMatch.getCheckMate()) {
+            System.out.println("Waiting player: " + chessMatch.getCurrentPlayer());
+
+            if (chessMatch.getCheck()) {
+                System.out.println("CHECK!");
+            }
+        } else {
+            System.out.println("CHECKMATE!");
+            System.out.println("Winner: " + chessMatch.getCurrentPlayer());
         }
+
     }
 
     private void printBoard(ChessPiece[][] pieces) {
