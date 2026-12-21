@@ -26,9 +26,11 @@ public class Pawn extends ChessPiece {
                 matriz[front2.getRow()][front2.getColumn()] = true;
             }
 
-            CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() - 1);
-            CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() + 1);
         }
+
+        CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() - 1);
+        CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() + 1);
+
         return matriz;
     }
 

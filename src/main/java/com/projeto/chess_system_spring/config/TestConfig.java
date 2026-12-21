@@ -70,7 +70,7 @@ public class TestConfig implements CommandLineRunner {
                 if (capturedPiece != null) {
                     captured.add(capturedPiece);
                     System.out.println("Captured piece: ");
-                    printcapturedPiece(capturedPiece, capturedPiece.getColor());
+                    printCapturedPiece(capturedPiece, capturedPiece.getColor());
                     System.out.println();
                     sc.nextLine();
                 }
@@ -100,12 +100,14 @@ public class TestConfig implements CommandLineRunner {
     private void printMatch(ChessMatch chessMatch, List<ChessPiece> captured) {
         printBoard(chessMatch.getPieces());
         System.out.println();
-        printcapturedPiece(captured);
+        printCapturedPiece(captured);
         System.out.println();
         System.out.println("Turn: " + chessMatch.getTurn());
 
         if (!chessMatch.getCheckMate()) {
-            System.out.println("Waiting player: " + chessMatch.getCurrentPlayer());
+            Color player = chessMatch.getCurrentPlayer();
+            String ansiColor = (player == Color.WHITE) ? ANSI_WHITE : ANSI_YELLOW;
+            System.out.println("Waiting player: " + ansiColor + player + ANSI_RESET);
 
             if (chessMatch.getCheck()) {
                 System.out.println("CHECK!");
@@ -157,8 +159,8 @@ public class TestConfig implements CommandLineRunner {
         System.out.print(" ");
     }
 
-    private void printcapturedPiece(ChessPiece piece, Color color) {
-        String pieceName = piece.getClass().getSimpleName().toUpperCase();
+    private void printCapturedPiece(ChessPiece piece, Color color) {
+        String pieceName = piece.getClass().getSimpleName();
         String ansiColor;
         if (color == Color.BLACK) {
             ansiColor = ANSI_YELLOW;
@@ -173,7 +175,7 @@ public class TestConfig implements CommandLineRunner {
         System.out.flush();
     }
 
-    private void printcapturedPiece(List<ChessPiece> captured) {
+    private void printCapturedPiece(List<ChessPiece> captured) {
         List<ChessPiece> white = captured.stream().filter(x -> x.getColor() == Color.WHITE)
                 .collect(Collectors.toList());
         List<ChessPiece> black = captured.stream().filter(x -> x.getColor() == Color.BLACK)
@@ -183,7 +185,7 @@ public class TestConfig implements CommandLineRunner {
         System.out.print(ANSI_WHITE);
         System.out.println(white);
         System.out.println(ANSI_RESET);
-        System.out.print("White: ");
+        System.out.print("BLACK: ");
         System.out.print(ANSI_YELLOW);
         System.out.println(black);
         System.out.println(ANSI_RESET);
