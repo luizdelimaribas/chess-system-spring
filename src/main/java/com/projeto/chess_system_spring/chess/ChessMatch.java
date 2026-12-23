@@ -100,6 +100,10 @@ public class ChessMatch {
             capturedPieces.add(capturedPiece);
         }
 
+        if (piece instanceof King) {
+            handleCastlingRook(source, target, false);
+        }
+
         return capturedPiece;
     }
 
@@ -113,6 +117,33 @@ public class ChessMatch {
             capturedPieces.remove(capturedPiece);
             PiecesOnTheBord.add(capturedPiece);
 
+        }
+
+        if (p instanceof King) {
+            handleCastlingRook(source, target, true);
+        }
+    }
+
+    private void handleCastlingRook(Position source, Position target, boolean undo) {
+        int colDiff = target.getColumn() - source.getColumn();
+        if (Math.abs(colDiff) != 2) {
+            return;
+        }
+
+        int rookSourceCol = (colDiff > 0) ? source.getColumn() + 3 : source.getColumn() - 4;
+        int rookTargetCol = (colDiff > 0) ? source.getColumn() + 1 : source.getColumn() - 1;
+
+        Position sourceT = new Position(source.getRow(), rookSourceCol);
+        Position targetT = new Position(source.getRow(), rookTargetCol);
+
+        if (undo) {
+            ChessPiece rook = (ChessPiece) board.removePiece(targetT);
+            board.placePiece(rook, sourceT);
+            rook.decreaseMoveCount();
+        } else {
+            ChessPiece rook = (ChessPiece) board.removePiece(sourceT);
+            board.placePiece(rook, targetT);
+            rook.increaseMoveCount();
         }
     }
 
@@ -202,7 +233,7 @@ public class ChessMatch {
 
     private void initialSetup() {
 
-        placeNewPiece('e', 8, new King(board, Color.BLACK));
+        placeNewPiece('e', 8, new King(board, Color.BLACK, this));
         placeNewPiece('d', 8, new Queen(board, Color.BLACK));
         placeNewPiece('a', 8, new Rook(board, Color.BLACK));
         placeNewPiece('h', 8, new Rook(board, Color.BLACK));
@@ -219,7 +250,7 @@ public class ChessMatch {
         placeNewPiece('g', 7, new Pawn(board, Color.BLACK));
         placeNewPiece('h', 7, new Pawn(board, Color.BLACK));
 
-        placeNewPiece('e', 1, new King(board, Color.WHITE));
+        placeNewPiece('e', 1, new King(board, Color.WHITE, this));
         placeNewPiece('d', 1, new Queen(board, Color.WHITE));
         placeNewPiece('a', 1, new Rook(board, Color.WHITE));
         placeNewPiece('h', 1, new Rook(board, Color.WHITE));
