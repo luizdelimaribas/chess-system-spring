@@ -2,13 +2,17 @@ package com.projeto.chess_system_spring.chess.pieces;
 
 import com.projeto.chess_system_spring.boardgame.Board;
 import com.projeto.chess_system_spring.boardgame.Position;
+import com.projeto.chess_system_spring.chess.ChessMatch;
 import com.projeto.chess_system_spring.chess.ChessPiece;
 import com.projeto.chess_system_spring.chess.enums.Color;
 
 public class Pawn extends ChessPiece {
 
-    public Pawn(Board board, Color color) {
+    private ChessMatch chessMatch;
+
+    public Pawn(Board board, Color color, ChessMatch chessMatch) {
         super(board, color);
+        this.chessMatch = chessMatch;
     }
 
     @Override
@@ -16,6 +20,8 @@ public class Pawn extends ChessPiece {
         boolean[][] matriz = new boolean[getBoard().getRows()][getBoard().getColumns()];
 
         int dir = (getColor() == Color.WHITE) ? -1 : 1;
+        int enPassantRow = (getColor() == Color.WHITE) ? 3 : 4;
+
         Position front1 = new Position(position.getRow() + dir, position.getColumn());
 
         if (isEmpty(front1)) {
@@ -31,6 +37,11 @@ public class Pawn extends ChessPiece {
         CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() - 1);
         CaptureIfOpponent(matriz, position.getRow() + dir, position.getColumn() + 1);
 
+        if (position.getRow() == enPassantRow) {
+            markEnPassant(matriz, dir, -1);
+            markEnPassant(matriz, dir, 1);
+        }
+
         return matriz;
     }
 
@@ -42,6 +53,14 @@ public class Pawn extends ChessPiece {
         Position p = new Position(row, col);
         if (getBoard().positionExists(p) && isthereOpponetPiece(p)) {
             mat[p.getRow()][p.getColumn()] = true;
+        }
+    }
+
+    private void markEnPassant(boolean[][] matriz, int dir, int colOffset) {
+        Position side = new Position(position.getRow(), position.getColumn() + colOffset);
+        if (getBoard().positionExists(side) && isthereOpponetPiece(side) &&
+                getBoard().piece(side) == chessMatch.getEnPassantVulnerable()) {
+            matriz[side.getRow() + dir][side.getColumn()] = true;
         }
     }
 
