@@ -75,6 +75,12 @@ public class TestConfig implements CommandLineRunner {
                     sc.nextLine();
                 }
 
+                if (chessMatch.getPromoted() != null) {
+                    System.out.println("Enter piece for promotion (B/Q/R/N): ");
+                    String type = sc.nextLine();
+                    chessMatch.replacePromotedPiece(type);
+                }
+
             } catch (ChessException | InputMismatchException e) {
                 System.out.println("Error: " + e.getMessage());
                 sc.nextLine();
